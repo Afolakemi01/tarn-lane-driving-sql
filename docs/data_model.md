@@ -1,43 +1,48 @@
-A1. Mermaid ER diagram
+# Data Model
+
+## Entity-relationship diagram
+
 ```mermaid
 erDiagram
-LEARNER ||--o{ LESSON : takes
-INSTRUCTOR ||--o{ LESSON : teaches
+    LEARNER ||--o{ LESSON : takes
+    INSTRUCTOR ||--o{ LESSON : teaches
 
-LEARNER {
-    string learner_id PK
-    string learner_name
-    string phone
-    string transmission
-    date joined_date
-}
+    LEARNER {
+        string learner_id PK
+        string learner_name
+        string phone
+        string transmission
+        date joined_date
+    }
 
-INSTRUCTOR {
-    string instructor_id PK
-    string instructor_name
-    string branch
-}
+    INSTRUCTOR {
+        string instructor_id PK
+        string instructor_name
+        string branch
+    }
 
-LESSON {
-    string lesson_id PK
-    string learner_id FK
-    string instructor_id FK
-    date lesson_date
-    integer duration_hours
-    string status
-    numeric price_gbp
-    smallint rating
-}
+    LESSON {
+        string lesson_id PK
+        string learner_id FK
+        string instructor_id FK
+        date lesson_date
+        numeric duration_hours
+        string status
+        numeric price_gbp
+        smallint rating
+    }
 ```
 
-## A2: State the grain of lessons
-One row represents one lesson booked by one learner with one instructor on a particular date, recording its duration, price, irrespective of it's status (Completed, Cancelled or Missed) and optional rating.
+Each lesson has exactly one learner and one instructor. A learner or an instructor can have no lessons, or many. Learners and instructors are many-to-many, and `lessons` links them, so no separate junction table is needed.
 
-## A3: Which normal form would adding a branch column to lessons break, and what is the dependency chain?
+## Grain
 
-Adding a branch column to lessons would violate Third Normal Form (3NF) because it introduces a transitive dependency.
+One row in `lessons` represents one lesson booked by one learner with one instructor on a particular date, whatever its status (Completed, Cancelled or Missed).
 
-The dependency chain is: lesson_id → instructor_id → branch
+## Normalisation
 
-The branch depends on the instructor, not directly on the lesson and storing it in both tables creates data redundancy which can lead to update anomaly. If an instructor moves branch, every lesson record containing that instructor would need updating. If some records are missed, the database could contain conflicting branch information.
+`branch` is stored in `instructors`, not in `lessons`. Adding it to `lessons` would break Third Normal Form (3NF), because it creates a transitive dependency:
 
+`lesson_id → instructor_id → branch`
+
+The branch depends on the instructor, not directly on the lesson. If it were stored on every lesson, an instructor moving branch would mean updating all of their lessons, and any missed row would leave conflicting branch information.
