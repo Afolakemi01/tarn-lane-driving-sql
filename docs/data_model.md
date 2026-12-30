@@ -1,5 +1,6 @@
 # Data Model
 
+
 ## Entity-relationship diagram
 
 ```mermaid
